@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product - Agru Farm</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    .product-wrap{display:grid;grid-template-columns:1fr 320px;gap:20px}
+    .panel{background:#fff;padding:16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="products.html" style="text-decoration:none;color:#666">← Back to products</a>
+    <div id="content">Loading product...</div>
+  </div>
+
+  <script>
+    function qs(name){const u=new URLSearchParams(window.location.search);return u.get(name)}
+    function getCart(){return JSON.parse(localStorage.getItem('agru_farm_cart')||'[]')}
+    document.addEventListener('DOMContentLoaded',function(){
+      const id=qs('id');
+      if(!id){document.getElementById('content').innerHTML='<p>Missing product ID</p>';return}
+      fetch('../api/products.php?id='+encodeURIComponent(id))
+        .then(r=>r.json())
+        .then(res=>{
+          const p=(res.data && (Array.isArray(res.data)?res.data[0]:res.data))||null;
+          if(!p){document.getElementById('content').innerHTML='<p>Product not found</p>';return}
+          document.getElementById('content').innerHTML=`<div class="product-wrap"><div class="panel"><h2>${p.product_name}</h2><p style="color:#666">Category: ${p.category||'—'}</p><p>${p.description||''}</p></div><div><div class="panel"><h3>Buy</h3><p style="font-weight:700">$${parseFloat(p.unit_price).toFixed(2)}</p><label>Quantity <input id="qty" type="number" value="1" min="1" style="width:80px;margin-left:8px"></label><p style="margin-top:12px"><button class="btn" onclick="add(${p.product_id},'${p.product_name}',${p.unit_price})">Add to Cart</button></p></div></div></div>`
+        })
+        .catch(()=>document.getElementById('content').innerHTML='<p>Unable to load product</p>')
+    });
+    function add(id,name,price){const qty=parseInt(document.getElementById('qty').value)||1;const cart=getCart();const ex=cart.find(i=>i.id==id);if(ex)ex.qty+=qty;else cart.push({id,name,price,qty});localStorage.setItem('agru_farm_cart',JSON.stringify(cart));alert('Added to cart')}
+  </script>
+</body>
+</html>

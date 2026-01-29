@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Agro Farm</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #27ae60;
+            padding-bottom: 10px;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .admin-header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            background: white;
+            padding: 15px 0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0;
+        }
+
+        .nav-menu li {
+            border-right: 1px solid #eee;
+        }
+
+        .nav-menu li:last-child {
+            border-right: none;
+        }
+
+        .nav-menu a {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .nav-menu a:hover {
+            background-color: #f5f5f5;
+            color: #27ae60;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            float: right;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .activity-log {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+
+        .activity-log h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .log-entry {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-action {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .log-time {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .admin-nav {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .admin-nav-tabs {
+            display: flex;
+            gap: 0;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .admin-nav-tabs li {
+            margin: 0;
+        }
+
+        .admin-nav-tabs a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .admin-nav-tabs a:hover {
+            color: #667eea;
+            background-color: #f9f9f9;
+        }
+
+        .admin-nav-tabs a.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+            <h1>🌾 Admin Dashboard</h1>
+            <p>Welcome, <span id="admin-name">Admin</span>! Manage your farm business.</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="admin-nav">
+            <ul class="admin-nav-tabs">
+                <li><a href="admin-dashboard.html" class="active" data-page="dashboard">📊 Dashboard</a></li>
+                <li><a href="user-management.html" data-page="users">👥 Users</a></li>
+                <li><a href="product-management.html" data-page="products">🌾 Products</a></li>
+                <li><a href="invoice-management.html" data-page="invoices">📋 Invoices</a></li>
+                <li><a href="financial-reports.html" data-page="financial">💰 Financial</a></li>
+                <li><a href="shareholder-management.html" data-page="shareholders">👨‍💼 Shareholders</a></li>
+                <li><a href="system-settings.html">⚙️ Settings</a></li>
+            </ul>
+        </nav>
+
+        <!-- Key Statistics -->
+        <h2 class="section-title">📊 Key Statistics</h2>
+        <div class="statistics">
+            <div class="stat-box">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-number" id="total-users">0</div>
+            </div>
+            <div class="stat-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-label">Total Products</div>
+                <div class="stat-number" id="total-products">0</div>
+            </div>
+            <div class="stat-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-label">Pending Invoices</div>
+                <div class="stat-number" id="pending-invoices">0</div>
+            </div>
+            <div class="stat-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="stat-label">Total Income</div>
+                <div class="stat-number" id="total-income">$0</div>
+            </div>
+        </div>
+
+        <!-- Management Cards -->
+        <h2 class="section-title">⚙️ Management Modules</h2>
+        <div class="dashboard-grid">
+            <!-- Users Card -->
+            <div class="dashboard-card" onclick="window.location.href='user-management.html'">
+                <div class="card-icon">👥</div>
+                <div class="card-title">User Management</div>
+                <p>Manage customers, shareholders, and admins</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">Manage Users</button>
+            </div>
+
+            <!-- Products Card -->
+            <div class="dashboard-card" onclick="window.location.href='product-management.html'">
+                <div class="card-icon">📦</div>
+                <div class="card-title">Product Management</div>
+                <p>Add, edit, and manage farm products</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">Manage Products</button>
+            </div>
+
+            <!-- Invoices Card -->
+            <div class="dashboard-card" onclick="window.location.href='invoice-management.html'">
+                <div class="card-icon">📋</div>
+                <div class="card-title">Invoice Management</div>
+                <p>Create and manage sales/purchase invoices</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">Manage Invoices</button>
+            </div>
+
+            <!-- Financial Reports Card -->
+            <div class="dashboard-card" onclick="window.location.href='financial-reports.html'">
+                <div class="card-icon">💰</div>
+                <div class="card-title">Financial Reports</div>
+                <p>View balance sheets and profit/loss</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">View Reports</button>
+            </div>
+
+            <!-- Shareholder Card -->
+            <div class="dashboard-card" onclick="window.location.href='shareholder-management.html'">
+                <div class="card-icon">📈</div>
+                <div class="card-title">Shareholder Management</div>
+                <p>Manage shareholders and investments</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">Manage Shareholders</button>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="dashboard-card" onclick="window.location.href='system-settings.html'">
+                <div class="card-icon">⚙️</div>
+                <div class="card-title">System Settings</div>
+                <p>Configure system preferences</p>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;">Settings</button>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="activity-log">
+            <h3>📝 Recent Activity</h3>
+            <div id="activity-container">
+                <p style="color: #999;">Loading activity...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/page-protection.js"></script>
+    <script>
+        // Page Protection
+        window.addEventListener('DOMContentLoaded', function() {
+            protectPage('admin');
+            loadDashboardData();
+            displayAdminName();
+        });
+
+        // Display Admin Name
+        function displayAdminName() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('admin-name').textContent = user.first_name || 'Admin';
+            }
+        }
+
+        // Load Dashboard Statistics
+        function loadDashboardData() {
+            loadUserStats();
+            loadProductStats();
+            loadInvoiceStats();
+            loadFinancialStats();
+            loadRecentActivity();
+        }
+
+        // Load User Statistics
+        function loadUserStats() {
+            fetch('../api/customers.php?action=count')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('total-users').textContent = data.data.total || 0;
+                    }
+                })
+                .catch(error => console.log('Error loading user stats:', error));
+        }
+
+        // Load Product Statistics
+        function loadProductStats() {
+            fetch('../api/products.php/all')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && Array.isArray(data.data)) {
+                        document.getElementById('total-products').textContent = data.data.length;
+                    }
+                })
+                .catch(error => console.log('Error loading product stats:', error));
+        }
+
+        // Load Invoice Statistics
+        function loadInvoiceStats() {
+            fetch('../api/invoices.php?status=pending')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && Array.isArray(data.data)) {
+                        document.getElementById('pending-invoices').textContent = data.data.length;
+                    }
+                })
+                .catch(error => console.log('Error loading invoice stats:', error));
+        }
+
+        // Load Financial Statistics
+        function loadFinancialStats() {
+            fetch('../api/financial.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && data.data) {
+                        const income = data.data.total_income || 0;
+                        document.getElementById('total-income').textContent = '$' + parseFloat(income).toFixed(2);
+                    }
+                })
+                .catch(error => console.log('Error loading financial stats:', error));
+        }
+
+        // Load Recent Activity
+        function loadRecentActivity() {
+            const activities = [
+                { action: 'New product added', time: 'Today at 2:30 PM' },
+                { action: 'Invoice #SINV-005 created', time: 'Today at 1:15 PM' },
+                { action: 'Customer registered', time: 'Yesterday at 10:45 AM' },
+                { action: 'Payment received for SINV-004', time: '2 days ago' },
+                { action: 'Shareholder investment updated', time: '3 days ago' }
+            ];
+
+            const container = document.getElementById('activity-container');
+            container.innerHTML = '';
+
+            activities.forEach(activity => {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.innerHTML = `
+                    <span class="log-action">${activity.action}</span>
+                    <span class="log-time">${activity.time}</span>
+                `;
+                container.appendChild(logEntry);
+            });
+        }
+
+        // Logout Function
+        function logoutAdmin() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch('../api/logout.php', { method: 'POST' })
+                    .then(() => {
+                        localStorage.removeItem('agro_farm_user');
+                        window.location.href = '../pages/login.html';
+                    })
+                    .catch(error => {
+                        console.error('Logout error:', error);
+                        localStorage.removeItem('agro_farm_user');
+                        window.location.href = '../pages/login.html';
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

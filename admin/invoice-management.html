@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Management - Agro Farm Admin</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .controls select, .controls input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f5f5f5;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .invoice-type-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-sales {
+            background-color: #27ae60;
+        }
+
+        .badge-purchase {
+            background-color: #e74c3c;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-paid {
+            background-color: #27ae60;
+        }
+
+        .status-pending {
+            background-color: #f39c12;
+        }
+
+        .status-partial {
+            background-color: #3498db;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: opacity 0.3s;
+        }
+
+        .btn-view {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 3% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #27ae60;
+            box-shadow: 0 0 5px rgba(39, 174, 96, 0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .admin-nav {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .admin-nav-tabs {
+            display: flex;
+            gap: 0;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .admin-nav-tabs li {
+            margin: 0;
+        }
+
+        .admin-nav-tabs a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .admin-nav-tabs a:hover {
+            color: #667eea;
+            background-color: #f9f9f9;
+        }
+
+        .admin-nav-tabs a.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .invoice-details {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .detail-item p {
+            margin: 5px 0 0 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="admin-nav">
+            <ul class="admin-nav-tabs">
+                <li><a href="admin-dashboard.html" data-page="dashboard">📊 Dashboard</a></li>
+                <li><a href="user-management.html" data-page="users">👥 Users</a></li>
+                <li><a href="product-management.html" data-page="products">🌾 Products</a></li>
+                <li><a href="invoice-management.html" class="active" data-page="invoices">📋 Invoices</a></li>
+                <li><a href="financial-reports.html" data-page="financial">💰 Financial</a></li>
+                <li><a href="shareholder-management.html" data-page="shareholders">👨‍💼 Shareholders</a></li>
+                <li><a href="system-settings.html" data-page="settings">⚙️ Settings</a></li>
+            </ul>
+        </nav>
+
+        <div class="admin-header">
+            <h1>📋 Invoice Management</h1>
+            <p>Manage sales and purchase invoices</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="total-invoices">0</div>
+                <div class="stat-label">Total Invoices</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="stat-value" id="pending-invoices">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="stat-value" id="total-revenue">$0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <select id="invoiceTypeFilter" onchange="filterInvoices()">
+                <option value="">All Types</option>
+                <option value="sales">Sales Invoices</option>
+                <option value="purchase">Purchase Invoices</option>
+            </select>
+            <select id="paymentStatusFilter" onchange="filterInvoices()">
+                <option value="">All Status</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+                <option value="partial">Partial</option>
+            </select>
+            <input type="text" id="searchInvoice" placeholder="Search invoice..." onkeyup="searchInvoices()">
+            <button class="btn btn-primary" onclick="refreshInvoices()">🔄 Refresh</button>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="table-container">
+            <table id="invoicesTable">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Customer/Supplier</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invoicesTableBody">
+                    <tr>
+                        <td colspan="7" class="no-data">Loading invoices...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- View Invoice Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeInvoiceModal()">&times;</span>
+            <h2>Invoice Details</h2>
+            
+            <div class="invoice-details" id="invoiceDetails">
+                <!-- Invoice details will be loaded here -->
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeInvoiceModal()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="printInvoice()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/page-protection.js"></script>
+    <script>
+        let currentInvoiceData = null;
+
+        window.addEventListener('DOMContentLoaded', function() {
+            protectPage('admin');
+            loadInvoices();
+        });
+
+        function loadInvoices() {
+            // Load both sales and purchase invoices
+            Promise.all([
+                fetch('../api/invoices.php?type=sales').then(r => r.json()),
+                fetch('../api/invoices.php?type=purchase').then(r => r.json())
+            ])
+            .then(results => {
+                let allInvoices = [];
+                
+                if (results[0].status === 'success' && Array.isArray(results[0].data)) {
+                    allInvoices = allInvoices.concat(results[0].data.map(inv => ({...inv, type: 'sales'})));
+                }
+                
+                if (results[1].status === 'success' && Array.isArray(results[1].data)) {
+                    allInvoices = allInvoices.concat(results[1].data.map(inv => ({...inv, type: 'purchase'})));
+                }
+                
+                displayInvoices(allInvoices);
+                updateInvoiceStats(allInvoices);
+            })
+            .catch(error => {
+                console.error('Error loading invoices:', error);
+                document.getElementById('invoicesTableBody').innerHTML = 
+                    '<tr><td colspan="7" class="no-data">Error loading invoices</td></tr>';
+            });
+        }
+
+        function displayInvoices(invoices) {
+            const tableBody = document.getElementById('invoicesTableBody');
+            
+            if (invoices.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="no-data">No invoices found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = invoices.map(invoice => {
+                const typeLabel = invoice.type === 'sales' ? 'Sales' : 'Purchase';
+                const typeBadgeClass = invoice.type === 'sales' ? 'badge-sales' : 'badge-purchase';
+                
+                const statusClass = `status-${invoice.payment_status || 'pending'}`;
+                const statusLabel = (invoice.payment_status || 'pending').toUpperCase();
+                
+                return `
+                    <tr>
+                        <td>${invoice.invoice_number}</td>
+                        <td>
+                            <span class="invoice-type-badge ${typeBadgeClass}">
+                                ${typeLabel}
+                            </span>
+                        </td>
+                        <td>${new Date(invoice.sale_date || invoice.purchase_date).toLocaleDateString()}</td>
+                        <td>${invoice.customer_name || invoice.supplier_name || 'N/A'}</td>
+                        <td>$${parseFloat(invoice.total_price || 0).toFixed(2)}</td>
+                        <td>
+                            <span class="payment-status ${statusClass}">
+                                ${statusLabel}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small btn-view" onclick="viewInvoice(${invoice.sales_id || invoice.purchase_id})">View</button>
+                                <button class="btn-small btn-delete" onclick="deleteInvoice(${invoice.sales_id || invoice.purchase_id}, '${invoice.type}')">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateInvoiceStats(invoices) {
+            document.getElementById('total-invoices').textContent = invoices.length;
+            
+            const pendingCount = invoices.filter(inv => inv.payment_status === 'pending').length;
+            document.getElementById('pending-invoices').textContent = pendingCount;
+            
+            const totalRevenue = invoices
+                .filter(inv => inv.type === 'sales')
+                .reduce((sum, inv) => sum + parseFloat(inv.total_price || 0), 0);
+            document.getElementById('total-revenue').textContent = '$' + totalRevenue.toFixed(2);
+        }
+
+        function viewInvoice(invoiceId) {
+            // Fetch and display invoice details
+            alert('Invoice details view will be implemented in the next version');
+        }
+
+        function deleteInvoice(invoiceId, type) {
+            if (confirm('Are you sure you want to delete this invoice?')) {
+                const endpoint = type === 'sales' ? 
+                    `../api/invoices.php?type=sales&id=${invoiceId}` : 
+                    `../api/invoices.php?type=purchase&id=${invoiceId}`;
+                
+                fetch(endpoint, { method: 'DELETE' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            alert('Invoice deleted successfully');
+                            loadInvoices();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error deleting invoice');
+                    });
+            }
+        }
+
+        function filterInvoices() {
+            // Filter functionality to be implemented
+            loadInvoices();
+        }
+
+        function searchInvoices() {
+            // Search functionality to be implemented
+            loadInvoices();
+        }
+
+        function refreshInvoices() {
+            loadInvoices();
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').style.display = 'none';
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('invoiceModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

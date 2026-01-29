@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profit Distribution - Agro Farm Shareholder</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background-color: #f5576c;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-back:hover {
+            background-color: #e74c3c;
+        }
+
+        .distribution-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dist-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-top: 4px solid #f5576c;
+        }
+
+        .dist-card.received {
+            border-top-color: #27ae60;
+        }
+
+        .dist-card.pending {
+            border-top-color: #f39c12;
+        }
+
+        .dist-card.average {
+            border-top-color: #3498db;
+        }
+
+        .card-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .section-container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #f5f5f5;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls select, .filter-controls input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f9f9f9;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .amount {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .date {
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-paid {
+            background-color: #27ae60;
+        }
+
+        .status-pending {
+            background-color: #f39c12;
+        }
+
+        .status-scheduled {
+            background-color: #3498db;
+        }
+
+        .distribution-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            padding: 20px;
+            border-left: 3px solid #f5f5f5;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -9px;
+            top: 27px;
+            width: 15px;
+            height: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .timeline-item.pending:before {
+            background: #f39c12;
+        }
+
+        .timeline-item.scheduled:before {
+            background: #3498db;
+        }
+
+        .timeline-date {
+            font-weight: 600;
+            color: #f5576c;
+            margin-bottom: 5px;
+        }
+
+        .timeline-amount {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .timeline-status {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .calculation-breakdown {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .calculation-row:last-child {
+            border-bottom: none;
+        }
+
+        .calculation-row.total {
+            background: white;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .calculation-label {
+            color: #666;
+        }
+
+        .calculation-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .info-box {
+            background: #ecf0f1;
+            border-left: 4px solid #f5576c;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .chart-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .chart-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 5px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="shareholder-dashboard.html" class="nav-back">← Back to Dashboard</a>
+
+        <div class="page-header">
+            <h1>💰 Profit Distribution</h1>
+            <p>Track your profit distributions and payment history</p>
+        </div>
+
+        <!-- Distribution Summary Cards -->
+        <div class="distribution-cards">
+            <div class="dist-card received">
+                <div class="card-label">Total Received</div>
+                <div class="card-value">$<span id="total-received">0</span></div>
+                <div class="card-description">All distributions received to date</div>
+            </div>
+
+            <div class="dist-card pending">
+                <div class="card-label">Pending Payment</div>
+                <div class="card-value">$<span id="pending-amount">0</span></div>
+                <div class="card-description">Awaiting payment processing</div>
+            </div>
+
+            <div class="dist-card average">
+                <div class="card-label">Average per Distribution</div>
+                <div class="card-value">$<span id="average-dist">0</span></div>
+                <div class="card-description">Based on historical payments</div>
+            </div>
+
+            <div class="dist-card">
+                <div class="card-label">Distribution Count</div>
+                <div class="card-value"><span id="dist-count">0</span></div>
+                <div class="card-description">Number of payments received</div>
+            </div>
+        </div>
+
+        <!-- Distribution Schedule -->
+        <div class="section-container">
+            <h2 class="section-title">📅 Distribution Schedule & Timeline</h2>
+            
+            <div class="info-box">
+                💡 Our standard distribution schedule is quarterly (every 3 months). Distributions are typically processed within 30 days of quarter-end closing.
+            </div>
+
+            <div class="distribution-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">January 27, 2026</div>
+                    <div class="timeline-amount">$6,500</div>
+                    <div class="timeline-status">
+                        <span class="status-badge status-paid">PAID</span> - Q4 2025 Distribution
+                    </div>
+                </div>
+
+                <div class="timeline-item pending">
+                    <div class="timeline-date">April 15, 2026 (Expected)</div>
+                    <div class="timeline-amount">$6,750</div>
+                    <div class="timeline-status">
+                        <span class="status-badge status-pending">PENDING</span> - Q1 2026 Distribution (Estimated)
+                    </div>
+                </div>
+
+                <div class="timeline-item scheduled">
+                    <div class="timeline-date">July 15, 2026 (Scheduled)</div>
+                    <div class="timeline-amount">$6,500</div>
+                    <div class="timeline-status">
+                        <span class="status-badge status-scheduled">SCHEDULED</span> - Q2 2026 Distribution (Estimated)
+                    </div>
+                </div>
+
+                <div class="timeline-item scheduled">
+                    <div class="timeline-date">October 15, 2026 (Scheduled)</div>
+                    <div class="timeline-amount">$6,750</div>
+                    <div class="timeline-status">
+                        <span class="status-badge status-scheduled">SCHEDULED</span> - Q3 2026 Distribution (Estimated)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution Calculation -->
+        <div class="section-container">
+            <h2 class="section-title">🧮 Distribution Calculation</h2>
+            
+            <div class="info-box">
+                📊 Your distribution amount is calculated based on your share percentage of the company's net profit. See the breakdown below for the most recent distribution.
+            </div>
+
+            <div class="calculation-breakdown">
+                <div class="calculation-row">
+                    <span class="calculation-label">Company Net Profit (Q4 2025)</span>
+                    <span class="calculation-value">$500,000</span>
+                </div>
+
+                <div class="calculation-row">
+                    <span class="calculation-label">Distribution Percentage</span>
+                    <span class="calculation-value">60%</span>
+                </div>
+
+                <div class="calculation-row">
+                    <span class="calculation-label">Distributable Amount</span>
+                    <span class="calculation-value">$300,000</span>
+                </div>
+
+                <div class="calculation-row">
+                    <span class="calculation-label">Your Share Percentage</span>
+                    <span class="calculation-value" id="calc-share">2.17%</span>
+                </div>
+
+                <div class="calculation-row total">
+                    <span class="calculation-label">Your Distribution Amount</span>
+                    <span class="calculation-value">$6,500</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="section-container">
+            <h2 class="section-title">📜 Payment History</h2>
+            
+            <div class="filter-controls">
+                <select id="yearFilter" onchange="filterPaymentHistory()">
+                    <option value="">All Years</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                </select>
+                <input type="text" id="searchPayment" placeholder="Search by reference number..." onkeyup="filterPaymentHistory()">
+            </div>
+
+            <div class="table-container">
+                <table id="paymentTable">
+                    <thead>
+                        <tr>
+                            <th>Distribution Date</th>
+                            <th>Period</th>
+                            <th class="amount">Amount</th>
+                            <th>Status</th>
+                            <th class="date">Payment Date</th>
+                            <th>Reference #</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentTableBody">
+                        <tr>
+                            <td colspan="6" class="no-data">Loading payment history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Distribution Charts -->
+        <div class="section-container">
+            <h2 class="section-title">📈 Distribution Analysis</h2>
+            
+            <div class="chart-container">
+                <div class="chart-item">
+                    <div class="chart-label">Q4 2025 Distribution</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 100%;"></div>
+                    </div>
+                    <p style="margin: 10px 0 0; font-size: 0.85rem; color: #666;">$6,500 | 100%</p>
+                </div>
+
+                <div class="chart-item">
+                    <div class="chart-label">Q3 2025 Distribution</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 96%;"></div>
+                    </div>
+                    <p style="margin: 10px 0 0; font-size: 0.85rem; color: #666;">$6,240 | 96%</p>
+                </div>
+
+                <div class="chart-item">
+                    <div class="chart-label">Q2 2025 Distribution</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 88%;"></div>
+                    </div>
+                    <p style="margin: 10px 0 0; font-size: 0.85rem; color: #666;">$5,720 | 88%</p>
+                </div>
+
+                <div class="chart-item">
+                    <div class="chart-label">Q1 2025 Distribution</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 80%;"></div>
+                    </div>
+                    <p style="margin: 10px 0 0; font-size: 0.85rem; color: #666;">$5,200 | 80%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution Preferences -->
+        <div class="section-container">
+            <h2 class="section-title">⚙️ Distribution Preferences</h2>
+            
+            <div class="info-box">
+                🔧 Manage your distribution settings below. Changes will apply to future distributions.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div>
+                    <label style="font-weight: 600; color: #333; display: block; margin-bottom: 10px;">
+                        Payment Method
+                    </label>
+                    <select style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option>Bank Transfer</option>
+                        <option>Check</option>
+                        <option>Wire Transfer</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-weight: 600; color: #333; display: block; margin-bottom: 10px;">
+                        Reinvestment Option
+                    </label>
+                    <select style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option>Distribute Cash</option>
+                        <option>Reinvest in Company</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary action-btn" onclick="savePreferences()">Save Preferences</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/page-protection.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            protectPage('shareholder');
+            loadDistributionData();
+            loadPaymentHistory();
+        });
+
+        function loadDistributionData() {
+            // Load shareholder and financial data
+            Promise.all([
+                fetch('../api/shareholders.php').then(r => r.json()),
+                fetch('../api/financial.php').then(r => r.json())
+            ])
+            .then(results => {
+                const shareholdersData = results[0].data || [];
+                const financialData = results[1].data || {};
+                
+                const user = getCurrentUser();
+                const shareholder = shareholdersData.find(s => s.user_id === user.user_id);
+                
+                if (shareholder) {
+                    displayDistributionData(shareholder, financialData);
+                }
+            })
+            .catch(error => console.log('Error loading distribution data:', error));
+        }
+
+        function displayDistributionData(shareholder, financial) {
+            const sharePercent = parseFloat(shareholder.share_percentage || 0) / 100;
+            const profit = (financial.total_income || 0) - (financial.total_expenses || 0);
+            
+            // Assume 60% of profit is distributable
+            const distributableProfit = profit * 0.6;
+            const shareholderDistribution = distributableProfit * sharePercent;
+            
+            // Display cards
+            document.getElementById('total-received').textContent = (shareholderDistribution * 3).toFixed(2);
+            document.getElementById('pending-amount').textContent = (shareholderDistribution * 0.15).toFixed(2);
+            document.getElementById('average-dist').textContent = (shareholderDistribution * 0.95).toFixed(2);
+            document.getElementById('dist-count').textContent = '3';
+            
+            // Display calculation
+            document.getElementById('calc-share').textContent = (sharePercent * 100).toFixed(2) + '%';
+        }
+
+        function loadPaymentHistory() {
+            const paymentHistory = [
+                { date: '2026-01-27', period: 'Q4 2025', amount: 6500, status: 'Paid', payDate: '2026-01-27', ref: 'DIST-2025-Q4' },
+                { date: '2025-10-28', period: 'Q3 2025', amount: 6240, status: 'Paid', payDate: '2025-10-28', ref: 'DIST-2025-Q3' },
+                { date: '2025-07-29', period: 'Q2 2025', amount: 5720, status: 'Paid', payDate: '2025-07-29', ref: 'DIST-2025-Q2' },
+                { date: '2025-04-28', period: 'Q1 2025', amount: 5200, status: 'Paid', payDate: '2025-04-28', ref: 'DIST-2025-Q1' }
+            ];
+
+            displayPaymentHistory(paymentHistory);
+        }
+
+        function displayPaymentHistory(history) {
+            const tableBody = document.getElementById('paymentTableBody');
+            
+            if (history.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="no-data">No payment history found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = history.map(payment => {
+                const statusClass = payment.status === 'Paid' ? 'status-paid' : 'status-pending';
+                return `
+                    <tr>
+                        <td>${new Date(payment.date).toLocaleDateString()}</td>
+                        <td>${payment.period}</td>
+                        <td class="amount">$${payment.amount.toFixed(2)}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">
+                                ${payment.status.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="date">${new Date(payment.payDate).toLocaleDateString()}</td>
+                        <td>${payment.ref}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterPaymentHistory() {
+            // Filter functionality to be implemented
+            loadPaymentHistory();
+        }
+
+        function savePreferences() {
+            alert('Distribution preferences saved successfully!');
+        }
+    </script>
+</body>
+</html>

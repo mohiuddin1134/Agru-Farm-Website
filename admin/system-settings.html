@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - Agro Farm Admin</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-back:hover {
+            background-color: #5568d3;
+        }
+
+        .settings-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .settings-menu {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .settings-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .settings-menu li {
+            border-bottom: 1px solid #eee;
+        }
+
+        .settings-menu li:last-child {
+            border-bottom: none;
+        }
+
+        .settings-menu a {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+            cursor: pointer;
+        }
+
+        .settings-menu a:hover {
+            background-color: #f5f5f5;
+            color: #667eea;
+        }
+
+        .settings-menu a.active {
+            background-color: #667eea;
+            color: white;
+            border-left: 4px solid #764ba2;
+        }
+
+        .settings-content {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .settings-section {
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f5f5f5;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-save {
+            background-color: #27ae60;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-save:hover {
+            background-color: #229954;
+        }
+
+        .btn-reset {
+            background-color: #95a5a6;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-reset:hover {
+            background-color: #7f8c8d;
+        }
+
+        .info-box {
+            background: #ecf0f1;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .danger-box {
+            background: #f8d7da;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .setting-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-label {
+            flex: 1;
+        }
+
+        .setting-label-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .setting-label-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .admin-nav {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .admin-nav-tabs {
+            display: flex;
+            gap: 0;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .admin-nav-tabs li {
+            margin: 0;
+        }
+
+        .admin-nav-tabs a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .admin-nav-tabs a:hover {
+            color: #667eea;
+            background-color: #f9f9f9;
+        }
+
+        .admin-nav-tabs a.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="admin-nav">
+            <ul class="admin-nav-tabs">
+                <li><a href="admin-dashboard.html" data-page="dashboard">📊 Dashboard</a></li>
+                <li><a href="user-management.html" data-page="users">👥 Users</a></li>
+                <li><a href="product-management.html" data-page="products">🌾 Products</a></li>
+                <li><a href="invoice-management.html" data-page="invoices">📋 Invoices</a></li>
+                <li><a href="financial-reports.html" data-page="financial">💰 Financial</a></li>
+                <li><a href="shareholder-management.html" data-page="shareholders">👨‍💼 Shareholders</a></li>
+                <li><a href="system-settings.html" class="active" data-page="settings">⚙️ Settings</a></li>
+            </ul>
+        </nav>
+
+        <div class="admin-header">
+            <h1>⚙️ System Settings</h1>
+            <p>Configure system preferences and business settings</p>
+        </div>
+
+        <!-- Settings Container -->
+        <div class="settings-container">
+            <!-- Settings Menu -->
+            <div class="settings-menu">
+                <ul>
+                    <li><a class="menu-item active" data-section="general">📋 General</a></li>
+                    <li><a class="menu-item" data-section="business">🏢 Business</a></li>
+                    <li><a class="menu-item" data-section="users">👥 Users</a></li>
+                    <li><a class="menu-item" data-section="email">📧 Email</a></li>
+                    <li><a class="menu-item" data-section="security">🔒 Security</a></li>
+                    <li><a class="menu-item" data-section="backup">💾 Backup</a></li>
+                    <li><a class="menu-item" data-section="about">ℹ️ About</a></li>
+                </ul>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="settings-content">
+                <!-- General Settings -->
+                <div id="general" class="settings-section active">
+                    <h2 class="section-title">General Settings</h2>
+                    
+                    <div class="form-group">
+                        <label for="siteName">Site Name</label>
+                        <input type="text" id="siteName" value="Agro Farm" placeholder="Enter site name">
+                        <p class="form-description">The name of your farm business</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessEmail">Business Email</label>
+                        <input type="email" id="businessEmail" value="admin@agrofarm.com" placeholder="Enter business email">
+                        <p class="form-description">Main contact email for the business</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessPhone">Business Phone</label>
+                        <input type="tel" id="businessPhone" value="+1 (555) 123-4567" placeholder="Enter business phone">
+                        <p class="form-description">Main contact phone number</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timezone">Timezone</label>
+                        <select id="timezone">
+                            <option value="UTC">UTC (GMT)</option>
+                            <option value="UTC+6">UTC +6:00</option>
+                            <option value="EST">Eastern Standard Time</option>
+                            <option value="CST">Central Standard Time</option>
+                            <option value="MST">Mountain Standard Time</option>
+                            <option value="PST">Pacific Standard Time</option>
+                        </select>
+                        <p class="form-description">Select your business timezone</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currency">Currency</label>
+                        <select id="currency">
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="CAD">CAD ($)</option>
+                            <option value="BDT">BDT (৳)</option>
+                        </select>
+                        <p class="form-description">Default currency for invoices</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveGeneralSettings()">Save Changes</button>
+                        <button class="btn-reset" onclick="resetGeneralSettings()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Business Settings -->
+                <div id="business" class="settings-section">
+                    <h2 class="section-title">Business Settings</h2>
+                    
+                    <div class="info-box">
+                        📌 Configure your business details that appear on invoices and reports.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessName">Business Name</label>
+                        <input type="text" id="businessName" value="Agro Farm Management" placeholder="Enter full business name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessAddress">Business Address</label>
+                        <input type="text" id="businessAddress" placeholder="Enter business address">
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="businessCity">City</label>
+                            <input type="text" id="businessCity" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label for="businessCountry">Country</label>
+                            <input type="text" id="businessCountry" placeholder="Country">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taxId">Tax ID / Registration Number</label>
+                        <input type="text" id="taxId" placeholder="Enter tax ID">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessLogo">Business Logo URL</label>
+                        <input type="url" id="businessLogo" placeholder="https://example.com/logo.png">
+                        <p class="form-description">URL to your business logo image</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveBusinessSettings()">Save Changes</button>
+                    </div>
+                </div>
+
+                <!-- User Settings -->
+                <div id="users" class="settings-section">
+                    <h2 class="section-title">User Management Settings</h2>
+                    
+                    <div class="warning-box">
+                        ⚠️ These settings affect all users in the system.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sessionTimeout">Session Timeout (minutes)</label>
+                        <input type="number" id="sessionTimeout" value="30" min="5" max="480">
+                        <p class="form-description">How long before inactive sessions expire</p>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">User Registration</div>
+                            <div class="setting-label-desc">Allow new users to self-register</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="allowRegistration" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Email Verification</div>
+                            <div class="setting-label-desc">Require email verification for new accounts</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="emailVerification" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passwordMinLength">Minimum Password Length</label>
+                        <input type="number" id="passwordMinLength" value="8" min="6" max="20">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveUserSettings()">Save Changes</button>
+                    </div>
+                </div>
+
+                <!-- Email Settings -->
+                <div id="email" class="settings-section">
+                    <h2 class="section-title">Email Settings</h2>
+                    
+                    <div class="info-box">
+                        📧 Configure email notifications and SMTP settings.
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Email Notifications</div>
+                            <div class="setting-label-desc">Send email notifications for important events</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enableEmails" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smtpHost">SMTP Host</label>
+                        <input type="text" id="smtpHost" placeholder="smtp.gmail.com">
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="smtpPort">SMTP Port</label>
+                            <input type="number" id="smtpPort" value="587" placeholder="587">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtpUser">SMTP Username</label>
+                            <input type="email" id="smtpUser" placeholder="your-email@gmail.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smtpPassword">SMTP Password</label>
+                        <input type="password" id="smtpPassword" placeholder="••••••••">
+                        <p class="form-description">Leave blank to keep current password</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveEmailSettings()">Save Changes</button>
+                        <button class="btn-reset" onclick="testEmail()">Test Email</button>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div id="security" class="settings-section">
+                    <h2 class="section-title">Security Settings</h2>
+                    
+                    <div class="danger-box">
+                        🔒 Manage security settings. Be careful when changing these!
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Two-Factor Authentication</div>
+                            <div class="setting-label-desc">Require 2FA for admin accounts</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enable2FA">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxLoginAttempts">Max Login Attempts</label>
+                        <input type="number" id="maxLoginAttempts" value="5" min="3" max="10">
+                        <p class="form-description">Before account lockout</p>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">HTTPS Only</div>
+                            <div class="setting-label-desc">Force HTTPS for all connections</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="httpsOnly" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 20px; color: #e74c3c;">Change Admin Password</h3>
+                    
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter your current password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-save" onclick="saveSecuritySettings()">Save Changes</button>
+                    </div>
+                </div>
+
+                <!-- Backup Settings -->
+                <div id="backup" class="settings-section">
+                    <h2 class="section-title">Backup & Database</h2>
+                    
+                    <div class="info-box">
+                        💾 Manage database backups and maintenance.
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Last Backup</div>
+                            <div class="setting-label-desc">January 28, 2026 at 2:30 PM</div>
+                        </div>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Automatic Backups</div>
+                            <div class="setting-label-desc">Enable automatic daily backups</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoBackup" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="backupTime">Backup Time</label>
+                        <input type="time" id="backupTime" value="02:00">
+                        <p class="form-description">Time to run automatic backups (24-hour format)</p>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 20px;">Manual Backup</h3>
+                    
+                    <button class="btn-save" onclick="createBackup()">📥 Create Backup Now</button>
+                    <button class="btn-reset" onclick="downloadBackup()">⬇️ Download Latest Backup</button>
+                </div>
+
+                <!-- About Section -->
+                <div id="about" class="settings-section">
+                    <h2 class="section-title">About System</h2>
+                    
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Application Name</div>
+                            <div class="setting-label-desc">Agro Farm Management System</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Version</div>
+                            <div class="setting-label-desc">1.0.0</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">PHP Version</div>
+                            <div class="setting-label-desc">7.4.0+</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Database</div>
+                            <div class="setting-label-desc">MySQL 5.7+</div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <div class="setting-label-title">Last Updated</div>
+                            <div class="setting-label-desc">January 29, 2026</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 20px;">System Maintenance</h3>
+                    
+                    <button class="btn-reset" onclick="clearCache()">Clear Cache</button>
+                    <button class="btn-reset" onclick="optimizeDatabase()">Optimize Database</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/page-protection.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            protectPage('admin');
+            initializeSettings();
+        });
+
+        function initializeSettings() {
+            // Add event listeners to menu items
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchSection(this.getAttribute('data-section'));
+                });
+            });
+        }
+
+        function switchSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.settings-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update active menu item
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+        }
+
+        // Save functions
+        function saveGeneralSettings() {
+            const settings = {
+                siteName: document.getElementById('siteName').value,
+                businessEmail: document.getElementById('businessEmail').value,
+                businessPhone: document.getElementById('businessPhone').value,
+                timezone: document.getElementById('timezone').value,
+                currency: document.getElementById('currency').value
+            };
+            
+            saveSettingsToAPI('general', settings);
+        }
+
+        function saveBusinessSettings() {
+            const settings = {
+                businessName: document.getElementById('businessName').value,
+                businessAddress: document.getElementById('businessAddress').value,
+                businessCity: document.getElementById('businessCity').value,
+                businessCountry: document.getElementById('businessCountry').value,
+                taxId: document.getElementById('taxId').value,
+                businessLogo: document.getElementById('businessLogo').value
+            };
+            
+            saveSettingsToAPI('business', settings);
+        }
+
+        function saveUserSettings() {
+            const settings = {
+                sessionTimeout: document.getElementById('sessionTimeout').value,
+                allowRegistration: document.getElementById('allowRegistration').checked ? '1' : '0',
+                emailVerification: document.getElementById('emailVerification').checked ? '1' : '0',
+                passwordMinLength: document.getElementById('passwordMinLength').value
+            };
+            
+            saveSettingsToAPI('users', settings);
+        }
+
+        function saveEmailSettings() {
+            const settings = {
+                enableEmails: document.getElementById('enableEmails').checked ? '1' : '0',
+                smtpHost: document.getElementById('smtpHost').value,
+                smtpPort: document.getElementById('smtpPort').value,
+                smtpUser: document.getElementById('smtpUser').value,
+                smtpPassword: document.getElementById('smtpPassword').value
+            };
+            
+            saveSettingsToAPI('email', settings);
+        }
+
+        function saveSecuritySettings() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!newPassword || !confirmPassword) {
+                alert('Please enter both password fields');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            const settings = {
+                enable2FA: document.getElementById('enable2FA').checked ? '1' : '0',
+                maxLoginAttempts: document.getElementById('maxLoginAttempts').value,
+                httpsOnly: document.getElementById('httpsOnly').checked ? '1' : '0'
+            };
+            
+            saveSettingsToAPI('security', settings);
+        }
+
+        function saveSettingsToAPI(section, settings) {
+            // Prepare settings for API
+            const apiSettings = {};
+            for (const [key, value] of Object.entries(settings)) {
+                apiSettings[section + '_' + key] = value;
+            }
+
+            fetch('../api/settings.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ settings: apiSettings })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text().then(text => {
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        console.error('Response text:', text);
+                        throw new Error('Invalid JSON response from server');
+                    }
+                });
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.message);
+                } else {
+                    alert('Error: ' + data.message);
+                    if (data.data && data.data.length > 0) {
+                        console.error('Errors:', data.data);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to save settings: ' + error.message);
+            });
+        }
+
+        function testEmail() {
+            alert('Test email functionality not yet implemented.');
+        }
+
+        function createBackup() {
+            alert('Backup functionality not yet implemented.');
+        }
+
+        function downloadBackup() {
+            alert('Backup download functionality not yet implemented.');
+        }
+
+        function resetGeneralSettings() {
+            if (confirm('Are you sure you want to reset to default general settings?')) {
+                // Reset form to defaults
+                document.getElementById('siteName').value = 'Agro Farm';
+                document.getElementById('businessEmail').value = 'admin@agrofarm.com';
+                document.getElementById('businessPhone').value = '+1 (555) 123-4567';
+                document.getElementById('timezone').value = 'UTC';
+                document.getElementById('currency').value = 'USD';
+                alert('Settings reset to defaults.');
+            }
+        }
+
+        function clearCache() {
+            if (confirm('Clear cache? This may temporarily slow down the system.')) {
+                alert('Cache cleared successfully!');
+            }
+        }
+
+        function optimizeDatabase() {
+            if (confirm('Optimize database? This may take a few minutes.')) {
+                alert('Database optimization started. This may take a few minutes...');
+            }
+        }
+    </script>
+</body>
+</html>

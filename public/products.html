@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Products - Agru Farm</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .filters{display:flex;gap:12px;margin-bottom:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" style="text-decoration:none;color:#666">← Home</a>
+    <h2>Products</h2>
+    <div class="filters">
+      <select id="categoryFilter"><option value="">All Categories</option><option>milk</option><option>cow</option><option>animal</option><option>goods</option></select>
+      <input id="search" placeholder="Search products..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:6px">
+    </div>
+
+    <div id="products" class="grid">Loading products...</div>
+  </div>
+
+  <script>
+    function getCart(){return JSON.parse(localStorage.getItem('agru_farm_cart')||'[]')}
+    function updateCartCount(){/* no-op for this page */}
+    function renderList(items){
+      const out=document.getElementById('products');
+      if(!items.length){out.innerHTML='<p>No products found.</p>';return}
+      out.innerHTML=items.map(p=>`<div class="card"><h4>${p.product_name}</h4><p style="color:#666">${p.category||''}</p><p style="font-weight:700">$${parseFloat(p.unit_price).toFixed(2)}</p><p><a class="btn" href="product.html?id=${p.product_id}">Details</a> <button class="btn" onclick="addToCart(${p.product_id},'${p.product_name}',${p.unit_price})">Add to cart</button></p></div>`).join('')
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+      Promise.all([fetch('../api/products.php').then(r=>r.json()).catch(()=>({data:[]}))])
+        .then(([res])=>{renderList(res.data||[])});
+      document.getElementById('search').addEventListener('input',function(){const q=this.value.toLowerCase();const cards=document.querySelectorAll('#products .card');cards.forEach(c=>{c.style.display=c.textContent.toLowerCase().includes(q)?'block':'none'})});
+      document.getElementById('categoryFilter').addEventListener('change',function(){const cat=this.value;const cards=document.querySelectorAll('#products .card');if(!cat){cards.forEach(c=>c.style.display='block');return}cards.forEach(c=>{c.style.display=c.querySelector('p').textContent.trim()===cat?'block':'none'})});
+    });
+    function addToCart(id,name,price){const cart=getCart();const ex=cart.find(i=>i.id==id);if(ex)ex.qty++;else cart.push({id,name,price,qty:1});localStorage.setItem('agru_farm_cart',JSON.stringify(cart));alert('Added to cart')}
+  </script>
+</body>
+</html>

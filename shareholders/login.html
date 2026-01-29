@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shareholder Login - Agru Farm</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    body{background:#f6f8fa}
+    .login-wrap{max-width:420px;margin:60px auto;padding:24px;background:#fff;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,0.06)}
+    h2{margin:0 0 12px;color:#f5576c}
+    .form-group{margin-bottom:12px}
+    label{display:block;color:#333;font-weight:600;margin-bottom:6px}
+    input{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+    .btn{padding:10px 16px;border-radius:6px;border:none;cursor:pointer}
+    .btn-primary{background:#f5576c;color:#fff}
+    .error{background:#ffeded;border-left:4px solid #e74c3c;padding:10px;border-radius:4px;color:#a00;margin-bottom:12px;display:none}
+    .small{font-size:0.9rem;color:#666}
+    .link{color:#f5576c;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="login-wrap">
+      <h2>Shareholder Sign in</h2>
+      <div class="error" id="errorBox"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" required placeholder="you@domain.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position:relative">
+            <input id="password" type="password" required placeholder="Enter password">
+            <button type="button" id="toggle" style="position:absolute;right:8px;top:8px;padding:6px;border:none;background:transparent;cursor:pointer">Show</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label style="display:flex;align-items:center;gap:8px" class="small"><input type="checkbox" id="remember"> Remember me</label>
+          <a href="../pages/login.html" class="link small">Sign in as different role</a>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Sign in</button>
+          <a href="../pages/register.html" class="small link">Create account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form=document.getElementById('loginForm');
+    const err=document.getElementById('errorBox');
+    const toggle=document.getElementById('toggle');
+    const pwd=document.getElementById('password');
+
+    toggle.addEventListener('click',()=>{
+      if(pwd.type==='password'){pwd.type='text';toggle.textContent='Hide'}else{pwd.type='password';toggle.textContent='Show'}
+    });
+
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      err.style.display='none';
+      const email=document.getElementById('email').value.trim();
+      const password=document.getElementById('password').value;
+      if(!email||!password){showError('Please enter email and password');return}
+
+      fetch('../api/login.php',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email:email,password:password,user_type:'shareholder'})
+      })
+      .then(r=>r.json())
+      .then(res=>{
+        if(res.status==='success'){
+          try{localStorage.setItem('agro_farm_user', JSON.stringify(res.data));}catch(e){}
+          window.location.href='shareholder-dashboard.html';
+        } else {
+          showError(res.message||'Invalid credentials');
+        }
+      })
+      .catch(errx=>{
+        showError('Unable to reach server. Try again later.');
+        console.error(errx);
+      });
+    });
+
+    function showError(msg){err.textContent=msg;err.style.display='block'}
+  </script>
+</body>
+</html>

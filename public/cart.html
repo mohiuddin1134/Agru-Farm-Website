@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cart - Agru Farm</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #eee}
+    .actions{display:flex;gap:8px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" style="text-decoration:none;color:#666">← Continue shopping</a>
+    <h2>Your Cart</h2>
+    <div id="cartArea">Loading...</div>
+  </div>
+
+  <script>
+    function getCart(){return JSON.parse(localStorage.getItem('agru_farm_cart')||'[]')}
+    function setCart(c){localStorage.setItem('agru_farm_cart',JSON.stringify(c));render()}
+    function format(n){return '$'+parseFloat(n).toFixed(2)}
+    function render(){
+      const cart=getCart();const area=document.getElementById('cartArea');if(!cart.length){area.innerHTML='<p>Your cart is empty.</p>';return}
+      let total=0;area.innerHTML=`<table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th><th></th></tr></thead><tbody>${cart.map((i,idx)=>{total+=i.price*i.qty;return `<tr data-idx="${idx}"><td>${i.name}</td><td><input type="number" value="${i.qty}" min="1" style="width:72px" onchange="updateQty(${idx},this.value)"></td><td>${format(i.price)}</td><td>${format(i.price*i.qty)}</td><td><div class="actions"><button class="btn" onclick="removeItem(${idx})">Remove</button></div></td></tr>`}).join('')}</tbody></table><div style="margin-top:12px;font-weight:700">Total: ${format(total)}</div><div style="margin-top:12px"><button class="btn btn-primary" onclick="checkout()">Checkout</button> <button class="btn btn-secondary" onclick="clearCart()">Clear Cart</button></div>`}
+    function updateQty(idx,val){const cart=getCart();cart[idx].qty=parseInt(val)||1;setCart(cart)}
+    function removeItem(idx){const cart=getCart();cart.splice(idx,1);setCart(cart)}
+    function clearCart(){if(confirm('Clear cart?')){localStorage.removeItem('agru_farm_cart');render();}}
+    function getCurrentUser(){try{return JSON.parse(localStorage.getItem('agru_farm_user')||'null')}catch(e){return null}}
+    function checkout(){const user=getCurrentUser();if(!user){if(confirm('You must sign in to checkout. Go to login page?')){window.location.href='../pages/login.html'}return}
+      // Simple client-side demo: create invoice via API could be implemented here. For now redirect to invoices page for logged-in users.
+      window.location.href='../pages/invoices.html'
+    }
+    document.addEventListener('DOMContentLoaded',render)
+  </script>
+</body>
+</html>"
